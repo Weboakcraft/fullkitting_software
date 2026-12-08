@@ -1344,6 +1344,14 @@ window.VIEWS = (function () {
         if (typ && o['Order Type'] !== typ) return false;
         return matchesSearch(o, ['Order ID', 'Timestamp', 'Order Type', 'Product Category', 'Product Name', 'Order Status']);
       });
+      /* Latest order sabse upar: newest Timestamp pehle, same/blank Timestamp par sheet ki neeche wali row pehle. */
+      rows.sort(function (a, b) {
+        var da = ENGINE.orderDateMs(a), db = ENGINE.orderDateMs(b);
+        var ha = !isNaN(da), hb = !isNaN(db);
+        if (ha && hb && da !== db) return db - da;
+        if (ha !== hb) return ha ? -1 : 1;
+        return Number(b._row || 0) - Number(a._row || 0);
+      });
       var wrap = card.querySelector('#ordersTableWrap');
       if (!rows.length) { wrap.innerHTML = '<div class="empty">No orders found. Create one above, or add rows directly in the Orders tab of your Google Sheet.</div>'; return; }
       wrap.innerHTML =
